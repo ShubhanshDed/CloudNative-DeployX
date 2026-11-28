@@ -4,13 +4,18 @@ name: CloudNative DeployX CI
 # Run workflow whenever code is pushed or a pull request is created
 on:
   push:
-    branches: [ "master" ]
+    branches: ["master"]
   pull_request:
-    branches: [ "master" ]
+    branches: ["master"]
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
+    # Permissions required to publish images to GHCR
+    permissions:
+      contents: read
+      packages: write
 
     steps:
       # Step 1: Get project code
@@ -41,3 +46,35 @@ jobs:
           exit-code: '1'
           severity: HIGH,CRITICAL
           vuln-type: os,library
+
+      # Step 6: Log in to GitHub Container Registry
+      - name: Log in to GHCR
+        if: github.event_name == 'push'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Step 7: Set image name and tags
+      - name: Extract Docker metadata
+        if: github.event_name == 'push'
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/shubhanshded/cloudnative-deployx
+          tags: |
+            type=raw,value=latest
+            type=sha
+
+      # Step 8: Tag and push the scanned image to GHCR
+      - name: Tag and push Docker image
+        if: github.event_name == 'push'
+        env:
+          IMAGE_TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          while IFS= read -r tag; do
+            [ -z "$tag" ] && continue
+            docker tag cloudnative-deployx:ci "$tag"
+            docker push "$tag"
+          done <<< "$IMAGE_TAGS"
