@@ -31,3 +31,13 @@ jobs:
       # Step 4: Build Docker image
       - name: Build Docker image
         run: docker build -t cloudnative-deployx:ci .
+
+      # Step 5: Scan Docker image using Trivy
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: cloudnative-deployx:ci
+          format: table
+          exit-code: '1'
+          severity: HIGH,CRITICAL
+          vuln-type: os,library

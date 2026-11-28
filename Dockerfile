@@ -2,6 +2,13 @@
 # Use Node.js 20 as the base image
 FROM node:20-alpine
 
+
+# Update Alpine OS packages
+RUN apk upgrade --no-cache
+
+# Update npm to a compatible version
+RUN npm install --global npm@11.21.3
+
 # Set working directory inside the container
 WORKDIR /app
 
