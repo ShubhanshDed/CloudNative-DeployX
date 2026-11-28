@@ -1,0 +1,50 @@
+﻿apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: deployx-app
+  labels:
+    app: cloudnative-deployx
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: cloudnative-deployx
+
+  template:
+    metadata:
+      labels:
+        app: cloudnative-deployx
+
+    spec:
+      containers:
+        - name: deployx-container
+          image: ghcr.io/shubhanshded/cloudnative-deployx:latest
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - containerPort: 4100
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 4100
+            initialDelaySeconds: 5
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 4100
+            initialDelaySeconds: 10
+            periodSeconds: 15
+
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
