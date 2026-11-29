@@ -1,0 +1,21 @@
+CloudNative DeployX has been deployed successfully!
+
+Release: {{ .Release.Name }}
+
+To check your deployment:
+
+  kubectl get deployments
+  kubectl get pods
+  kubectl get services
+
+To access the application locally:
+
+  kubectl port-forward service/{{ include "cloudnative-deployx.fullname" . }} 4100:4100
+
+Then open:
+
+  http://localhost:4100/
+
+Health check:
+
+  http://localhost:4100/health
