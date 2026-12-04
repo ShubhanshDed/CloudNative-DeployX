@@ -4,7 +4,7 @@
 
 CloudNative DeployX uses Prometheus and Grafana to monitor the health and performance of its Kubernetes application.
 
-The monitoring system provides visibility into application availability, pod health, CPU usage, memory consumption, container restarts, and deployment replicas.
+The monitoring system provides visibility into application availability, pod health, CPU usage, memory consumption, container restarts, deployment replicas, and HTTP application performance.
 
 ### Monitoring Technologies
 
@@ -19,7 +19,7 @@ The monitoring architecture consists of the following components:
 
 1. The CloudNative DeployX application runs inside Kubernetes.
 2. Kubernetes exposes application and container-related metrics.
-3. Prometheus collects metrics from Kubernetes monitoring components.
+3. Prometheus collects metrics from Kubernetes monitoring components and annotated application pods.
 4. Grafana connects to Prometheus as its data source.
 5. Grafana dashboards visualize the collected metrics.
 6. Grafana alert rules detect configured abnormal conditions.
@@ -28,16 +28,16 @@ The monitoring architecture consists of the following components:
 
 Prometheus was installed using the Prometheus Community Helm chart.
 
-**Configuration details:**
+### Configuration Details
 
-| Setting            | Value                           |
-| ------------------ | ------------------------------- |
-| Namespace          | monitoring                      |
-| Helm release       | prometheus                      |
-| Helm chart         | prometheus-community/prometheus |
-| Chart version      | 31.0.0                          |
-| Retention period   | 3 days                          |
-| Persistent storage | Disabled                        |
+| Setting            | Value                             |
+| ------------------ | --------------------------------- |
+| Namespace          | `monitoring`                      |
+| Helm release       | `prometheus`                      |
+| Helm chart         | `prometheus-community/prometheus` |
+| Chart version      | `31.0.0`                          |
+| Retention period   | 3 days                            |
+| Persistent storage | Disabled                          |
 
 Prometheus collects Kubernetes-related metrics, including:
 
@@ -52,7 +52,7 @@ Prometheus collects Kubernetes-related metrics, including:
 
 The Prometheus dashboard can be accessed locally using port forwarding.
 
-```powershell
+```bash
 kubectl port-forward -n monitoring svc/prometheus-server 9090:80
 ```
 
@@ -64,19 +64,20 @@ http://localhost:9090
 
 The following PromQL queries were used to verify metric collection.
 
-Check monitoring targets:
+**Check monitoring targets:**
 
 ```promql
 up
+
 ```
 
-Check Kubernetes pod information:
+**Check Kubernetes pod information:**
 
 ```promql
 kube_pod_info
 ```
 
-Check deployment availability:
+**Check deployment availability:**
 
 ```promql
 kube_deployment_status_replicas_available
@@ -86,22 +87,22 @@ kube_deployment_status_replicas_available
 
 Grafana was installed using Helm and configured to use Prometheus as its data source.
 
-**Configuration details:**
+### Configuration Details
 
-| Setting            | Value      |
-| ------------------ | ---------- |
-| Namespace          | monitoring |
-| Helm release       | grafana    |
-| Helm chart version | 10.5.15    |
-| Service type       | ClusterIP  |
-| Persistence        | Disabled   |
-| Data source        | Prometheus |
+| Setting            | Value        |
+| ------------------ | ------------ |
+| Namespace          | `monitoring` |
+| Helm release       | `grafana`    |
+| Helm chart version | `10.5.15`    |
+| Service type       | `ClusterIP`  |
+| Persistence        | Disabled     |
+| Data source        | Prometheus   |
 
 ### Grafana Access
 
 Grafana can be accessed locally using:
 
-```powershell
+```bash
 kubectl port-forward -n monitoring svc/grafana 3000:80
 ```
 
@@ -117,9 +118,9 @@ http://prometheus-server.monitoring.svc.cluster.local
 
 ## 5. Grafana Monitoring Dashboard
 
-A dashboard named **CloudNative DeployX Monitoring** was created to visualize the application's Kubernetes health and resource utilization.
+A dashboard named **CloudNative DeployX Monitoring** was created to visualize the application's Kubernetes health, resource utilization, and application-level performance.
 
-The dashboard contains seven panels.
+The dashboard contains ten panels.
 
 ### Dashboard Panels
 
@@ -212,12 +213,56 @@ sum(
 )
 ```
 
+**8. HTTP Request Rate**
+
+Displays the average number of HTTP requests per second over a five-minute window.
+
+```promql
+sum(
+  rate(http_requests_total{
+    namespace="deployx-gitops"
+  }[5m])
+)
+```
+
+**9. Average HTTP Response Time**
+
+Displays the average HTTP response duration in milliseconds.
+
+```promql
+1000 *
+(
+  sum(rate(http_request_duration_seconds_sum{
+    namespace="deployx-gitops"
+  }[5m]))
+  /
+  sum(rate(http_request_duration_seconds_count{
+    namespace="deployx-gitops"
+  }[5m]))
+)
+```
+
+**10. P95 HTTP Response Time**
+
+Displays the 95th percentile HTTP response duration in milliseconds.
+
+```promql
+1000 * histogram_quantile(
+  0.95,
+  sum by (le) (
+    rate(http_request_duration_seconds_bucket{
+      namespace="deployx-gitops"
+    }[5m])
+  )
+)
+```
+
 ### Dashboard Settings
 
 - Dashboard refresh interval: 10 seconds.
 - Default time range: Last 15 minutes.
 - CPU and memory panels include configured thresholds.
-- Dashboard displays application health and resource utilization.
+- Dashboard displays application health, resource utilization, HTTP request rate, and response-time performance.
 
 ## 6. Grafana Alert Configuration
 
@@ -227,15 +272,15 @@ Two alert rules were created to monitor application availability and CPU usage.
 
 **Purpose:** Detect when the number of ready application pods falls below the expected replica count.
 
-| Setting             | Value                      |
-| ------------------- | -------------------------- |
-| Alert name          | DeployX-Low-Ready-Replicas |
-| Condition           | Ready pods below 3         |
-| Pending period      | 5 minutes                  |
-| Evaluation group    | deployx-monitoring-group   |
-| Evaluation interval | 1 minute                   |
+| Setting             | Value                        |
+| ------------------- | ---------------------------- |
+| Alert name          | `DeployX-Low-Ready-Replicas` |
+| Condition           | Ready pods below 3           |
+| Pending period      | 5 minutes                    |
+| Evaluation group    | `deployx-monitoring-group`   |
+| Evaluation interval | 1 minute                     |
 
-Alert summary:
+**Alert summary:**
 
 CloudNative DeployX has fewer than 3 ready application pods.
 
@@ -243,21 +288,21 @@ CloudNative DeployX has fewer than 3 ready application pods.
 
 **Purpose:** Detect when application CPU usage exceeds the configured threshold.
 
-| Setting             | Value                    |
-| ------------------- | ------------------------ |
-| Alert name          | DeployX-High-CPU-Usage   |
-| Condition           | CPU usage above 70       |
-| Pending period      | 5 minutes                |
-| Evaluation group    | deployx-monitoring-group |
-| Evaluation interval | 1 minute                 |
+| Setting             | Value                      |
+| ------------------- | -------------------------- |
+| Alert name          | `DeployX-High-CPU-Usage`   |
+| Condition           | CPU usage above 70         |
+| Pending period      | 5 minutes                  |
+| Evaluation group    | `deployx-monitoring-group` |
+| Evaluation interval | 1 minute                   |
 
-Alert summary:
+**Alert summary:**
 
 CloudNative DeployX CPU usage is above 70%.
 
 Both alerts use the configured Grafana notification contact point.
 
-Note: An SMTP server has not been configured, so successful alert evaluation does not guarantee email delivery.
+**Note:** An SMTP server has not been configured, so successful alert evaluation does not guarantee email delivery.
 
 ## 7. Alert Testing and Validation
 
@@ -293,4 +338,64 @@ These tests verified that the configured alert rules respond to their respective
 
 ## 8. Monitoring Limitations
 
-- Prom
+- Prometheus uses periodic scraping, so newly generated metrics may take time to appear.
+- Grafana email notifications require SMTP configuration.
+- Persistent storage is disabled for both Prometheus and Grafana.
+- Monitoring data is retained for a limited period.
+
+## 9. Application-Level Monitoring
+
+CloudNative DeployX exposes a Prometheus metrics endpoint at `/metrics`.
+
+The endpoint provides:
+
+- Node.js process metrics.
+- Total HTTP request count.
+- HTTP request duration histogram.
+- Request metrics labelled by HTTP method, route, and status code.
+
+### Prometheus Scrape Configuration
+
+The Helm deployment uses the following pod annotations:
+
+```yaml
+prometheus.io/scrape: "true"
+prometheus.io/path: "/metrics"
+prometheus.io/port: "4100"
+```
+
+Prometheus discovers annotated Kubernetes pods and periodically scrapes their metrics endpoints.
+
+### Application Metrics Validation
+
+The application metrics endpoint was verified through Prometheus.
+
+The following PromQL queries were used:
+
+**HTTP Request Count:**
+
+```promql
+http_requests_total{namespace="deployx-gitops"}
+```
+
+**HTTP Request Duration Count:**
+
+```promql
+http_request_duration_seconds_count{namespace="deployx-gitops"}
+```
+
+Three application pods were successfully discovered and scraped by Prometheus.
+
+Test traffic was generated by sending 50 health-check requests to the application.
+
+### Grafana Application Dashboard
+
+Three application-level panels were added to the CloudNative DeployX Monitoring dashboard:
+
+1. **HTTP Request Rate:** Displays the average HTTP requests per second over a five-minute window.
+2. **Average HTTP Response Time:** Displays the average response duration in milliseconds.
+3. **P95 HTTP Response Time:** Displays the 95th percentile response duration in milliseconds.
+
+The dashboard now contains ten panels covering Kubernetes health, resource usage, pod availability, and application-level HTTP performance.
+
+This confirms that application metrics are successfully collected by Prometheus and visualized in Grafana.
