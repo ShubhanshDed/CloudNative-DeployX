@@ -1,12 +1,12 @@
-# CloudNative DeployX – Automated Deployment Rollback
+﻿# CloudNative DeployX - Automated Deployment Rollback
 
 ## 1. Overview
 
-CloudNative DeployX includes a PowerShell-based automated deployment rollback mechanism for Kubernetes workloads.
+CloudNative DeployX includes a PowerShell-based automated Kubernetes deployment and rollback mechanism.
 
-The automation detects unsuccessful Kubernetes Deployment rollouts and automatically restores the previous Deployment revision.
+The script captures the currently deployed container image, applies the requested image, monitors the rollout, and automatically restores the previous Deployment revision if the rollout fails.
 
-This implementation reduces manual recovery effort and helps maintain application availability during unsuccessful deployments.
+It also avoids unnecessary deployments when the requested image is already running and verifies that the previous image has been restored after rollback.
 
 ## 2. Technologies Used
 
@@ -23,118 +23,128 @@ Script location:
 
 `scripts/Deploy-With-Rollback.ps1`
 
-The script accepts the following parameters:
+### Parameters
 
 | Parameter | Description |
 |---|---|
 | Deployment | Kubernetes Deployment name |
 | Container | Container name |
 | Namespace | Kubernetes namespace |
-| Image | New container image |
-| TimeoutSeconds | Maximum rollout wait time |
+| Image | Requested container image |
+| TimeoutSeconds | Maximum rollout wait time (1-3600 seconds, default 120) |
 
-## 4. Workflow
+The script validates required parameters, checks kubectl availability, retrieves the existing Deployment, and captures the previous container image before making changes.
 
-The automated rollback process follows these steps:
+## 4. Deployment Workflow
 
-1. Check whether the Kubernetes Deployment exists.
-2. Apply the requested container image.
-3. Monitor the Deployment rollout.
-4. Detect rollout failure or timeout.
-5. Execute `kubectl rollout undo`.
-6. Verify that the rollback rollout succeeds.
-7. Display the final Deployment and Pod status.
+The automation follows these steps:
 
-## 5. Failure Simulation
+1. Validate input parameters and kubectl availability.
+2. Retrieve the existing Kubernetes Deployment.
+3. Identify the requested container.
+4. Capture the currently deployed image.
+5. Skip deployment if the requested image is already deployed.
+6. Apply the requested image when a change is required.
+7. Monitor the Deployment rollout.
+8. If the rollout fails, execute `kubectl rollout undo`.
+9. Verify that the rollback rollout succeeds.
+10. Retrieve the Deployment again and verify restoration of the previous image.
+11. Display the final Deployment and Pod status.
 
-The automation was tested using a deliberately invalid image:
+## 5. Same-Image Validation
+
+The script was tested with an image that was already deployed:
+
+`ghcr.io/shubhanshded/cloudnative-deployx:sha-5bac080`
+
+The script detected that the requested image matched the existing image.
+
+Output:
+
+- `Requested image is already deployed.`
+- `No deployment change required.`
+
+Exit code: `0`
+
+This prevents unnecessary Deployment changes.
+
+## 6. Successful Deployment Validation
+
+The script was tested with the valid image:
+
+`ghcr.io/shubhanshded/cloudnative-deployx:latest`
+
+The previously deployed image was:
+
+`ghcr.io/shubhanshded/cloudnative-deployx:sha-5bac080`
+
+The image update was applied successfully, and Kubernetes completed the rollout.
+
+Output:
+
+- `Deployment successful!`
+- `No rollback required.`
+
+Verification:
+
+- Deployment readiness: 1/1
+- Available replicas: 1
+- Pod status: Running
+- Container restarts: 0
+- Deployed image: `latest`
+
+Exit code: `0`
+
+## 7. Failure Simulation
+
+The automatic rollback mechanism was tested using a deliberately invalid image:
 
 `ghcr.io/shubhanshded/cloudnative-deployx:invalid-automated-rollback-test`
 
-The image update was applied to the isolated validation Deployment.
+The test was performed against the isolated validation Deployment:
 
-Kubernetes could not pull the image, causing the rollout to time out.
+`deployx-probe-test`
 
-## 6. Automated Recovery
+Namespace:
 
-The PowerShell script detected the unsuccessful rollout and automatically executed:
+`deployx-validation`
+
+Kubernetes could not complete the rollout because the requested image was unavailable. The rollout timed out after the configured 60-second timeout.
+
+## 8. Automated Recovery
+
+The script detected the unsuccessful rollout and automatically executed:
 
 `kubectl rollout undo deployment/deployx-probe-test -n deployx-validation`
 
-The rollback completed successfully.
+Kubernetes successfully restored the previous Deployment revision.
 
-The script then verified the recovered Deployment using:
+The script then verified the rollback using:
 
-`kubectl rollout status deployment/deployx-probe-test -n deployx-validation --timeout=120s`
+`kubectl rollout status deployment/deployx-probe-test -n deployx-validation --timeout=60s`
 
 Result:
 
 `deployment "deployx-probe-test" successfully rolled out`
 
-## 7. Recovery Verification
+## 9. Previous Image Verification
 
-The final Deployment was verified with:
+After rollback, the script retrieved the Deployment configuration and checked whether the original image had been restored.
 
-- Image: `ghcr.io/shubhanshded/cloudnative-deployx:sha-5bac080`
-- Readiness probe: `/health`
-- Liveness probe: `/health`
-- Pod readiness: 1/1
-- Pod status: Running
-- Container restarts: 0
+Previous image:
 
-The failed replacement Pod was removed after rollback.
+`ghcr.io/shubhanshded/cloudnative-deployx:latest`
 
-## 8. Production Isolation
+Restored image:
 
-The automated rollback test was performed in the isolated namespace:
+`ghcr.io/shubhanshded/cloudnative-deployx:latest`
 
-`deployx-validation`
+Output:
 
-The main Argo CD-managed application was not modified.
+- `Previous image restored successfully!`
+- `Deployment failed, but rollback succeeded.`
 
-Final production verification:
-
-- Application replicas: 3/3 Running
-- Argo CD Sync Status: Synced
-- Argo CD Health Status: Healthy
-
-## 9. Validation Summary
-
-| Test | Result |
-|---|---|
-| Deployment existence check | Passed |
-| Invalid image deployment | Passed |
-| Rollout failure detection | Passed |
-| Automatic rollback execution | Passed |
-| Rollback verification | Passed |
-| Healthy image restoration | Passed |
-| Probe verification | Passed |
-| Production isolation | Passed |
-| Successful deployment | Passed |
-| Unnecessary rollback avoided | Passed |
-
-## 10. Conclusion
-
-CloudNative DeployX successfully implemented and tested automated Kubernetes deployment rollback using PowerShell.
-
-A deliberately invalid image caused a Deployment rollout failure. The automation detected the failure, executed Kubernetes rollback, and verified successful recovery.
-
-The main Argo CD-managed application remained healthy throughout the experiment.
-
-This implementation demonstrates practical experience with Kubernetes deployment management, failure detection, recovery automation, and production workload isolation.
-
-## 11. Successful Deployment Validation
-
-The automation was also tested using the valid application image:
-
-`ghcr.io/shubhanshded/cloudnative-deployx:sha-5bac080`
-
-The Deployment rollout completed successfully.
-
-The script displayed:
-
-- `Deployment successful!`
-- `No rollback required.`
+Exit code: `3`
 
 Final verification:
 
@@ -142,6 +152,58 @@ Final verification:
 - Available replicas: 1
 - Pod status: Running
 - Container restarts: 0
-- Rollback triggered: No
+- Failed replacement Pod: Removed
 
-This confirms that the automation handles both successful and unsuccessful deployment scenarios correctly.
+## 10. Exit Code Behavior
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Deployment successful or requested image already deployed |
+| 3 | Deployment failed, but automatic rollback succeeded |
+
+Unexpected errors currently produce PowerShell terminating errors. A standardized process exit code for every unexpected error is not yet implemented.
+
+## 11. Production Isolation
+
+All automated rollback tests were performed in the isolated namespace:
+
+`deployx-validation`
+
+The main Argo CD-managed application was not modified by these tests.
+
+Final production verification:
+
+- Application replicas: 3/3 Running
+- Argo CD Sync Status: Synced
+- Argo CD Health Status: Healthy
+
+## 12. Validation Summary
+
+| Test | Result |
+|---|---|
+| Required parameter validation | Passed |
+| Timeout range validation | Passed |
+| Deployment existence check | Passed |
+| Previous image detection | Passed |
+| Same-image deployment skipped | Passed |
+| Successful image update | Passed |
+| Rollout failure detection | Passed |
+| Automatic rollback execution | Passed |
+| Rollback rollout verification | Passed |
+| Previous image restoration | Passed |
+| Exit code 0 | Passed |
+| Exit code 3 | Passed |
+| Failed Pod cleanup | Passed |
+| Production isolation | Passed |
+
+## 13. Conclusion
+
+CloudNative DeployX implements automated Kubernetes deployment recovery using PowerShell and kubectl.
+
+The script was validated through three scenarios:
+
+1. An already-deployed image was detected without triggering an unnecessary update.
+2. A valid image was deployed successfully.
+3. An invalid image triggered automatic rollback, followed by successful verification of the restored image.
+
+These tests demonstrate practical experience with Kubernetes deployment automation, rollout monitoring, failure detection, revision management, recovery verification, and workload isolation.
