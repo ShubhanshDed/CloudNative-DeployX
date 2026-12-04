@@ -1,6 +1,6 @@
 
-# Use Node.js 20 as the base image
-FROM node:20-alpine
+# Use Node.js 22 as the base image
+FROM node:22-alpine
 
 
 # Update Alpine OS packages

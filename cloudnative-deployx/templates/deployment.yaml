@@ -18,6 +18,10 @@ spec:
     metadata:
       labels:
         {{- include "cloudnative-deployx.selectorLabels" . | nindent 8 }}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/metrics"
+        prometheus.io/port: "4100"
 
     spec:
       containers:
