@@ -4,7 +4,7 @@ replicaCount: 3
 image:
   repository: ghcr.io/shubhanshded/cloudnative-deployx
   pullPolicy: IfNotPresent
-  tag: "sha-83f0d86"
+  tag: "sha-dfed64f"
 
 service:
   type: ClusterIP
