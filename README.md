@@ -75,6 +75,52 @@ flowchart TD
     style REL fill:#f3e8ff,stroke:#9333ea
 ```
 
+## 📸 Project Screenshots
+
+The following screenshots demonstrate the working CI/CD pipeline, GitOps deployment, Kubernetes orchestration, monitoring, and automated deployment validation.
+
+### 1. GitHub Actions CI/CD Pipeline
+
+Successful automated build, security scan, image publishing, and GitOps update.
+
+![GitHub Actions Success](screenshots/github-actions-success.png)
+
+### 2. GitHub Actions Workflow History
+
+Workflow execution history showing successful CI/CD runs.
+
+![GitHub Actions History](screenshots/github-actions-history.png)
+
+### 3. Argo CD GitOps Deployment
+
+Application health and synchronization status in Argo CD.
+
+![Argo CD Application](screenshots/argocd-application-status.png)
+
+### 4. Kubernetes Application Pods
+
+Three application replicas running successfully in the Kubernetes cluster.
+
+![Kubernetes Running Pods](screenshots/kubernetes-running-pods.png)
+
+### 5. Grafana Monitoring Dashboard
+
+Application and Kubernetes monitoring with CPU, memory, pod health, HTTP request rate, and response-time metrics.
+
+![Grafana Monitoring Dashboard](screenshots/grafana-monitoring-dashboard.png)
+
+### 6. Prometheus Target Health
+
+Prometheus successfully scraping all three CloudNative DeployX application pods.
+
+![Prometheus Targets](screenshots/prometheus-targets.png)
+
+### 7. Argo CD PostSync Smoke Tests
+
+Automated post-deployment validation completed successfully through an Argo CD PostSync hook.
+
+![Argo CD Smoke Test Success](screenshots/argocd-smoke-test-success.png)
+
 ### Workflow Summary
 
 1. **Source Control:** Developers push application and configuration changes to GitHub.
@@ -88,21 +134,21 @@ flowchart TD
 
 ## 🛠️ Technologies Used
 
-| Category | Technologies |
-|---|---|
-| Application | Node.js, Express.js |
-| Programming | JavaScript |
-| Containerization | Docker |
-| CI/CD | GitHub Actions |
-| Security Scanning | Trivy |
-| Container Registry | GitHub Container Registry |
-| Orchestration | Kubernetes, Kind |
-| Package Management | Helm |
-| GitOps | Argo CD |
-| Monitoring | Prometheus |
-| Visualization and Alerting | Grafana |
-| Version Control | Git, GitHub |
-| Automation | PowerShell |
+| Category                   | Technologies              |
+| -------------------------- | ------------------------- |
+| Application                | Node.js, Express.js       |
+| Programming                | JavaScript                |
+| Containerization           | Docker                    |
+| CI/CD                      | GitHub Actions            |
+| Security Scanning          | Trivy                     |
+| Container Registry         | GitHub Container Registry |
+| Orchestration              | Kubernetes, Kind          |
+| Package Management         | Helm                      |
+| GitOps                     | Argo CD                   |
+| Monitoring                 | Prometheus                |
+| Visualization and Alerting | Grafana                   |
+| Version Control            | Git, GitHub               |
+| Automation                 | PowerShell                |
 
 ---
 
@@ -114,11 +160,11 @@ The application is developed using Node.js and Express.js.
 
 ### Available Endpoints
 
-| Endpoint | Description |
-|---|---|
-| `/` | Displays the application welcome message |
-| `/health` | Application health-check endpoint |
-| `/metrics` | Exposes Prometheus application metrics |
+| Endpoint   | Description                              |
+| ---------- | ---------------------------------------- |
+| `/`        | Displays the application welcome message |
+| `/health`  | Application health-check endpoint        |
+| `/metrics` | Exposes Prometheus application metrics   |
 
 The `/health` endpoint is used by Kubernetes readiness and liveness probes.
 
@@ -214,11 +260,11 @@ After the application resources have been synchronized and the Deployment become
 
 The Job validates the following endpoints:
 
-| Test | Validation |
-|---|---|
-| Application root | `/` responds successfully |
-| Health endpoint | `/health` responds with status `UP` |
-| Prometheus metrics | `/metrics` responds successfully |
+| Test               | Validation                          |
+| ------------------ | ----------------------------------- |
+| Application root   | `/` responds successfully           |
+| Health endpoint    | `/health` responds with status `UP` |
+| Prometheus metrics | `/metrics` responds successfully    |
 
 The Job uses `curl` to make HTTP requests to the application through its Kubernetes Service. It also includes retry handling, a deadline, and a retry limit.
 
@@ -251,10 +297,10 @@ The dashboard contains ten panels:
 
 ### Alert Rules
 
-| Alert Name | Condition | Pending Period |
-|---|---|---|
-| `DeployX-Low-Ready-Replicas` | Ready pods below 3 | 5 minutes |
-| `DeployX-High-CPU-Usage` | CPU usage above 70% | 5 minutes |
+| Alert Name                   | Condition           | Pending Period |
+| ---------------------------- | ------------------- | -------------- |
+| `DeployX-Low-Ready-Replicas` | Ready pods below 3  | 5 minutes      |
+| `DeployX-High-CPU-Usage`     | CPU usage above 70% | 5 minutes      |
 
 Both alert rules were tested by temporarily modifying their thresholds and verifying their transitions from Normal to Pending to Firing.
 
