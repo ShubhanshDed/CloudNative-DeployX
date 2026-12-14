@@ -2,9 +2,40 @@
 
 ## End-to-End Cloud Native CI/CD and GitOps Deployment Platform
 
-CloudNative DeployX is an end-to-end Cloud and DevOps project that demonstrates how to build, containerize, scan, publish, deploy, validate, and monitor a Node.js application using modern DevOps tools and cloud-native technologies.
+CloudNative DeployX is a hands-on Cloud and DevOps engineering project that automates the complete application delivery lifecycle — from source code and container security scanning to Kubernetes deployment, post-deployment validation, monitoring, and rollback.
 
-The project implements an automated CI/CD pipeline using GitHub Actions, Docker, Trivy, GitHub Container Registry, Kubernetes, Helm, and Argo CD. Prometheus and Grafana provide monitoring, dashboards, and alerting.
+The project demonstrates how modern DevOps practices work together using GitHub Actions, Docker, Kubernetes, Helm, Argo CD, Prometheus, and Grafana.
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Docker-Containerization-2496ED?logo=docker&logoColor=white" />
+  <img src="https://img.shields.io/badge/Kubernetes-Orchestration-326CE5?logo=kubernetes&logoColor=white" />
+  <img src="https://img.shields.io/badge/GitHub_Actions-CI%2FCD-2088FF?logo=githubactions&logoColor=white" />
+  <img src="https://img.shields.io/badge/Argo_CD-GitOps-EF7B4D?logo=argo&logoColor=white" />
+  <img src="https://img.shields.io/badge/Helm-Package_Manager-0F1689?logo=helm&logoColor=white" />
+  <img src="https://img.shields.io/badge/Prometheus-Monitoring-E6522C?logo=prometheus&logoColor=white" />
+  <img src="https://img.shields.io/badge/Grafana-Observability-F46800?logo=grafana&logoColor=white" />
+</p>
+
+---
+
+### ✨ Highlights
+
+- **Automated CI/CD:** Build, scan, and publish Docker images using GitHub Actions.
+- **Container Security:** Scan images with Trivy before publishing.
+- **GitOps Deployment:** Automatically deploy Helm configurations through Argo CD.
+- **Kubernetes Reliability:** Three application replicas, health probes, and resource management.
+- **Automated Validation:** Run post-deployment smoke tests using Argo CD hooks.
+- **Monitoring & Alerting:** Collect application metrics using Prometheus and visualize them in Grafana.
+- **Rollback Automation:** Validate failed deployments and restore previous application versions.
+
+### 🔎 Explore the Project
+
+- [Architecture](#-architecture)
+- [Project Screenshots](#-project-screenshots)
+- [CI/CD Pipeline](#-cicd-pipeline)
+- [Kubernetes Deployment](#️-kubernetes-deployment)
+- [Monitoring Dashboard](#-monitoring-with-prometheus-and-grafana)
+- [Deployment Rollback](#-deployment-reliability-and-rollback)
 
 ---
 
