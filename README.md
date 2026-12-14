@@ -17,6 +17,20 @@ The project demonstrates how modern DevOps practices work together using GitHub 
 </p>
 
 ---
+### 📌 Project at a Glance
+
+| Capability | Implementation |
+|---|---|
+| CI/CD Automation | GitHub Actions |
+| Container Security | Trivy vulnerability scanning |
+| GitOps Deployment | Argo CD + Helm |
+| Kubernetes Deployment | 3 application replicas |
+| Post-Deployment Testing | Automated smoke tests for 3 endpoints |
+| Monitoring | Prometheus + Grafana |
+| Observability | 10-panel Grafana dashboard |
+| Reliability | Automated deployment rollback |
+
+**Key Achievement:** Implemented an end-to-end automated delivery workflow that builds, scans, publishes, deploys, validates, and monitors a containerized application.
 
 ### ✨ Highlights
 
