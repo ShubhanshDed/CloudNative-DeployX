@@ -427,8 +427,6 @@ CloudNative-DeployX/
 
 ---
 
-## 🚀 Getting Started
-
 ### Prerequisites
 
 Install the following tools:
@@ -439,6 +437,22 @@ Install the following tools:
 - `kubectl`
 - Kind
 - Helm
+
+### Verify Your Installation
+
+Run the following commands to verify that the required tools are installed:
+
+```bash
+git --version
+node --version
+npm --version
+docker --version
+docker compose version
+kubectl version --client
+kind version
+helm version
+```
+
 
 ### 1. Clone the Repository
 
