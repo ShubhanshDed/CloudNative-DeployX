@@ -179,21 +179,21 @@ Automated post-deployment validation completed successfully through an Argo CD P
 
 ## 🛠️ Technologies Used
 
-| Category | Technologies |
-|---|---|
-| Application | Node.js, Express.js |
-| Programming | JavaScript |
-| Containerization | Docker |
-| CI/CD | GitHub Actions |
-| Security Scanning | Trivy |
-| Container Registry | GitHub Container Registry |
-| Orchestration | Kubernetes, Kind |
-| Package Management | Helm |
-| GitOps | Argo CD |
-| Monitoring | Prometheus |
-| Visualization and Alerting | Grafana |
-| Version Control | Git, GitHub |
-| Automation | PowerShell |
+| Category                   | Technologies              |
+| -------------------------- | ------------------------- |
+| Application                | Node.js, Express.js       |
+| Programming                | JavaScript                |
+| Containerization           | Docker                    |
+| CI/CD                      | GitHub Actions            |
+| Security Scanning          | Trivy                     |
+| Container Registry         | GitHub Container Registry |
+| Orchestration              | Kubernetes, Kind          |
+| Package Management         | Helm                      |
+| GitOps                     | Argo CD                   |
+| Monitoring                 | Prometheus                |
+| Visualization and Alerting | Grafana                   |
+| Version Control            | Git, GitHub               |
+| Automation                 | PowerShell                |
 
 ---
 
@@ -205,11 +205,11 @@ The application is developed using Node.js and Express.js.
 
 ### Available Endpoints
 
-| Endpoint | Description |
-|---|---|
-| `/` | Displays the application welcome message |
-| `/health` | Application health-check endpoint |
-| `/metrics` | Exposes Prometheus application metrics |
+| Endpoint   | Description                              |
+| ---------- | ---------------------------------------- |
+| `/`        | Displays the application welcome message |
+| `/health`  | Application health-check endpoint        |
+| `/metrics` | Exposes Prometheus application metrics   |
 
 The `/health` endpoint is used by Kubernetes readiness and liveness probes.
 
@@ -305,11 +305,11 @@ After the application resources have been synchronized and the Deployment become
 
 The Job validates the following endpoints:
 
-| Test | Validation |
-|---|---|
-| Application root | `/` responds successfully |
-| Health endpoint | `/health` responds with status `UP` |
-| Prometheus metrics | `/metrics` responds successfully |
+| Test               | Validation                          |
+| ------------------ | ----------------------------------- |
+| Application root   | `/` responds successfully           |
+| Health endpoint    | `/health` responds with status `UP` |
+| Prometheus metrics | `/metrics` responds successfully    |
 
 The Job uses `curl` to make HTTP requests to the application through its Kubernetes Service. It also includes retry handling, a deadline, and a retry limit.
 
@@ -423,11 +423,11 @@ The automated rollback implementation is available at:
 scripts/Deploy-With-Rollback.ps1
 ```
 
+
 ### Related Documentation
 
 - [`docs/DEPLOYMENT-VALIDATION.md`](docs/DEPLOYMENT-VALIDATION.md)
 - [`docs/ROLLBACK-VALIDATION.md`](docs/ROLLBACK-VALIDATION.md)
-- [`docs/AUTOMATED-ROLLBACK.md`](docs/AUTOMATED-ROLLBACK.md)
 - [`docs/AUTOMATED-ROLLBACK.md`](docs/AUTOMATED-ROLLBACK.md)
 
 ---
@@ -436,8 +436,6 @@ scripts/Deploy-With-Rollback.ps1
 
 ```text
 CloudNative-DeployX/
-├── argocd/
-│   └── application.yaml
 │
 ├── .github/
 │   └── workflows/
@@ -563,6 +561,7 @@ Check Prometheus metrics:
 http://localhost:4100/metrics
 ```
 
+Keep the application terminal running while testing these endpoints.
 After testing the local endpoints, stop the application using `Ctrl+C` before building and running the Docker container.
 
 ### 4. Build and Run the Docker Image
@@ -588,13 +587,15 @@ curl.exe http://localhost:4100/
 curl.exe http://localhost:4100/health
 curl.exe http://localhost:4100/metrics
 ```
+
 Expected results:
 
 - `/` returns the application welcome message.
 - `/health` returns application status `UP`.
 - `/metrics` exposes Prometheus application metrics.
 
-After verifying the Docker container, stop it using `Ctrl+C` before proceeding to the Kubernetes deployment.
+Keep the container terminal running while performing these tests.
+After completing the Docker tests, stop the container using `Ctrl+C` before proceeding to the Kubernetes deployment.
 
 ### 5. Create a Local Kubernetes Cluster
 
@@ -603,8 +604,6 @@ Create a local Kubernetes cluster using Kind:
 ```bash
 kind create cluster --name deployx-cluster
 ```
-
-> **Note:** If a Kind cluster named `deployx-cluster` already exists, skip the `kind create cluster` command and proceed directly to the verification commands.
 
 Verify the cluster:
 
@@ -628,7 +627,7 @@ kind-deployx-cluster
 
 Confirm that the node status is `Ready` before proceeding.
 
-> **Note:** If the Kind cluster already exists, you do not need to create it again.
+>> **Note:** If a Kind cluster named `deployx-cluster` already exists, skip the `kind create cluster` command and proceed directly to the verification commands.
 
 ### 6. Deploy the Application Using Helm
 
@@ -659,7 +658,6 @@ Open:
 ```text
 http://localhost:4100
 ```
-
 After verifying the standalone Helm deployment, stop the port-forward using `Ctrl+C` before proceeding to the Argo CD deployment.
 
 ### 7. GitOps Deployment with Argo CD
