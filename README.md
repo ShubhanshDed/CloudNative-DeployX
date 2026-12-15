@@ -2,9 +2,54 @@
 
 ## End-to-End Cloud Native CI/CD and GitOps Deployment Platform
 
-CloudNative DeployX is an end-to-end Cloud and DevOps project that demonstrates how to build, containerize, scan, publish, deploy, validate, and monitor a Node.js application using modern DevOps tools and cloud-native technologies.
+CloudNative DeployX is a hands-on Cloud and DevOps engineering project that automates the complete application delivery lifecycle — from source code and container security scanning to Kubernetes deployment, post-deployment validation, monitoring, and rollback.
 
-The project implements an automated CI/CD pipeline using GitHub Actions, Docker, Trivy, GitHub Container Registry, Kubernetes, Helm, and Argo CD. Prometheus and Grafana provide monitoring, dashboards, and alerting.
+The project demonstrates how modern DevOps practices work together using GitHub Actions, Docker, Kubernetes, Helm, Argo CD, Prometheus, and Grafana.
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Docker-Containerization-2496ED?logo=docker&logoColor=white" />
+  <img src="https://img.shields.io/badge/Kubernetes-Orchestration-326CE5?logo=kubernetes&logoColor=white" />
+  <img src="https://img.shields.io/badge/GitHub_Actions-CI%2FCD-2088FF?logo=githubactions&logoColor=white" />
+  <img src="https://img.shields.io/badge/Argo_CD-GitOps-EF7B4D?logo=argo&logoColor=white" />
+  <img src="https://img.shields.io/badge/Helm-Package_Manager-0F1689?logo=helm&logoColor=white" />
+  <img src="https://img.shields.io/badge/Prometheus-Monitoring-E6522C?logo=prometheus&logoColor=white" />
+  <img src="https://img.shields.io/badge/Grafana-Observability-F46800?logo=grafana&logoColor=white" />
+</p>
+
+---
+### 📌 Project at a Glance
+
+| Capability | Implementation |
+|---|---|
+| CI/CD Automation | GitHub Actions |
+| Container Security | Trivy vulnerability scanning |
+| GitOps Deployment | Argo CD + Helm |
+| Kubernetes Deployment | 3 application replicas |
+| Post-Deployment Testing | Automated smoke tests for 3 endpoints |
+| Monitoring | Prometheus + Grafana |
+| Observability | 10-panel Grafana dashboard |
+| Reliability | Automated deployment rollback |
+
+**Key Achievement:** Implemented an end-to-end automated delivery workflow that builds, scans, publishes, deploys, validates, and monitors a containerized application.
+
+### ✨ Highlights
+
+- **Automated CI/CD:** Build, scan, and publish Docker images using GitHub Actions.
+- **Container Security:** Scan images with Trivy before publishing.
+- **GitOps Deployment:** Automatically deploy Helm configurations through Argo CD.
+- **Kubernetes Reliability:** Three application replicas, health probes, and resource management.
+- **Automated Validation:** Run post-deployment smoke tests using Argo CD hooks.
+- **Monitoring & Alerting:** Collect application metrics using Prometheus and visualize them in Grafana.
+- **Rollback Automation:** Validate failed deployments and restore previous application versions.
+
+### 🔎 Explore the Project
+
+- [Architecture](#-architecture)
+- [Project Screenshots](#-project-screenshots)
+- [CI/CD Pipeline](#-cicd-pipeline)
+- [Kubernetes Deployment](#️-kubernetes-deployment)
+- [Monitoring Dashboard](#-monitoring-with-prometheus-and-grafana)
+- [Deployment Rollback](#-deployment-reliability-and-rollback)
 
 ---
 
@@ -274,15 +319,33 @@ This provides automated post-deployment validation without requiring a GitHub-ho
 
 ---
 
+
+
 ## 📊 Monitoring with Prometheus and Grafana
 
-Prometheus collects Kubernetes and application metrics, while Grafana provides dashboards and alert management.
+CloudNative DeployX uses Prometheus for collecting Kubernetes and application metrics and Grafana for visualization, dashboard monitoring, and alert management. Prometheus automatically discovers application pods through Kubernetes pod annotations and scrapes metrics exposed by the application.
+
+### Access Grafana Dashboard
+
+Forward the Grafana service port to your local machine:
+
+```bash
+kubectl port-forward -n monitoring svc/grafana 3000:80
+```
+
+Open Grafana in your browser:
+
+```text
+http://localhost:3000
+```
+
+Log in using your configured Grafana credentials. Grafana uses Prometheus as its metrics data source.
 
 ### Grafana Dashboard
 
-- **Dashboard name:** `CloudNative DeployX Monitoring`
+**Dashboard name:** `CloudNative DeployX Monitoring`
 
-The dashboard contains ten panels:
+The dashboard contains ten panels covering application health, Kubernetes resources, and HTTP performance:
 
 1. Available Replicas.
 2. Application CPU Usage (%).
@@ -295,6 +358,30 @@ The dashboard contains ten panels:
 9. Average HTTP Response Time (ms).
 10. P95 HTTP Response Time (ms).
 
+### Access Prometheus
+
+Forward the Prometheus service port:
+
+```bash
+kubectl port-forward -n monitoring svc/prometheus-server 9090:80
+```
+
+Open the Prometheus interface:
+
+```text
+http://localhost:9090
+```
+
+### Verify Prometheus Targets
+
+Open the following page:
+
+```text
+http://localhost:9090/targets
+```
+
+Ensure that the Kubernetes pod targets are in the `UP` state. The application exposes Prometheus metrics through the `/metrics` endpoint on port `4100`. Prometheus discovers these endpoints using Kubernetes pod discovery and the configured scrape annotations.
+
 ### Alert Rules
 
 | Alert Name | Condition | Pending Period |
@@ -302,28 +389,35 @@ The dashboard contains ten panels:
 | `DeployX-Low-Ready-Replicas` | Ready pods below 3 | 5 minutes |
 | `DeployX-High-CPU-Usage` | CPU usage above 70% | 5 minutes |
 
-Both alert rules were tested by temporarily modifying their thresholds and verifying their transitions from Normal to Pending to Firing.
-
-The original thresholds were restored after testing.
+Both alert rules were tested by temporarily modifying their thresholds and verifying their transitions from Normal to Pending to Firing. The original thresholds were restored after testing.
 
 For detailed configuration and PromQL queries, see [`docs/MONITORING.md`](docs/MONITORING.md).
 
+> **Note:** Keep each port-forward command running in a separate terminal while accessing its corresponding dashboard.
+
 ---
+
 
 ## 🔄 Deployment Reliability and Rollback
 
-The project includes deployment validation and rollback capabilities.
+CloudNative DeployX implements deployment validation and rollback mechanisms to improve application reliability and minimize downtime during failed deployments.
 
 ### Implemented Features
 
-- Kubernetes readiness and liveness probe testing.
-- Validation of failed application deployments.
-- Kubernetes rollout history inspection.
+- Kubernetes readiness and liveness probe configuration and failure testing.
+- Validation of successful and failed application deployments.
+- Kubernetes rollout history inspection and revision management.
 - Manual rollback using `kubectl rollout undo`.
 - PowerShell-based automated deployment rollback.
-- Verification that the previous application image is restored after a failed deployment.
+- Automatic detection of failed deployment rollouts.
+- Restoration and verification of the previously running application image after deployment failure.
+- Verification of application availability and pod health following rollback.
 
-The automated rollback script is available at:
+### Automated Rollback Workflow
+
+The PowerShell rollback script accepts a target deployment and image, updates the application image, and monitors rollout progress. If the deployment fails within the configured timeout, the script automatically triggers a Kubernetes rollback and verifies that the previous image has been restored successfully.
+
+The automated rollback implementation is available at:
 
 ```text
 scripts/Deploy-With-Rollback.ps1
@@ -333,6 +427,7 @@ scripts/Deploy-With-Rollback.ps1
 
 - [`docs/DEPLOYMENT-VALIDATION.md`](docs/DEPLOYMENT-VALIDATION.md)
 - [`docs/ROLLBACK-VALIDATION.md`](docs/ROLLBACK-VALIDATION.md)
+- [`docs/AUTOMATED-ROLLBACK.md`](docs/AUTOMATED-ROLLBACK.md)
 - [`docs/AUTOMATED-ROLLBACK.md`](docs/AUTOMATED-ROLLBACK.md)
 
 ---
@@ -347,6 +442,9 @@ CloudNative-DeployX/
 ├── .github/
 │   └── workflows/
 │       └── ci.yml
+│
+├── argocd/
+│   └── application.yaml
 │
 ├── cloudnative-deployx/
 │   ├── Chart.yaml
@@ -365,12 +463,21 @@ CloudNative-DeployX/
 │   ├── ROLLBACK-VALIDATION.md
 │   └── AUTOMATED-ROLLBACK.md
 │
-├── scripts/
-│   └── Deploy-With-Rollback.ps1
-│
 ├── k8s/
 │   ├── deployment.yaml
 │   └── service.yaml
+│
+├── scripts/
+│   └── Deploy-With-Rollback.ps1
+│
+├── screenshots/
+│   ├── github-actions-success.png
+│   ├── github-actions-history.png
+│   ├── argocd-application-status.png
+│   ├── argocd-smoke-test-success.png
+│   ├── kubernetes-running-pods.png
+│   ├── grafana-monitoring-dashboard.png
+│   └── prometheus-targets.png
 │
 ├── Dockerfile
 ├── server.js
@@ -384,6 +491,7 @@ CloudNative-DeployX/
 
 ---
 
+
 ## 🚀 Getting Started
 
 ### Prerequisites
@@ -393,9 +501,28 @@ Install the following tools:
 - Git
 - Node.js 22 and npm
 - Docker Desktop
-- `kubectl`
+- kubectl
 - Kind
 - Helm
+
+Ensure Docker Desktop is running before creating or interacting with your Kind cluster.
+
+### Verify Your Installation
+
+Run the following commands to verify that the required tools are installed:
+
+```bash
+git --version
+node --version
+npm --version
+docker --version
+docker compose version
+kubectl version --client
+kind version
+helm version
+```
+
+For the complete CI/CD workflow, you also need a GitHub account with permission to use GitHub Actions and GitHub Container Registry.
 
 ### 1. Clone the Repository
 
@@ -411,6 +538,8 @@ npm ci
 ```
 
 ### 3. Run the Application Locally
+
+Start the application:
 
 ```bash
 npm start
@@ -450,11 +579,26 @@ Run the container:
 docker run --rm -p 4100:4100 cloudnative-deployx:latest
 ```
 
+#### Verify Docker Container
+
+Open another terminal and test the application:
+
+```powershell
+curl.exe http://localhost:4100/
+curl.exe http://localhost:4100/health
+curl.exe http://localhost:4100/metrics
+```
+Expected results:
+
+- `/` returns the application welcome message.
+- `/health` returns application status `UP`.
+- `/metrics` exposes Prometheus application metrics.
+
 After verifying the Docker container, stop it using `Ctrl+C` before proceeding to the Kubernetes deployment.
 
 ### 5. Create a Local Kubernetes Cluster
 
-Create a Kind cluster:
+Create a local Kubernetes cluster using Kind:
 
 ```bash
 kind create cluster --name deployx-cluster
@@ -465,12 +609,31 @@ kind create cluster --name deployx-cluster
 Verify the cluster:
 
 ```bash
+kubectl cluster-info --context kind-deployx-cluster
 kubectl get nodes
+kubectl wait --for=condition=Ready nodes --all --timeout=120s
 ```
+
+Verify the active Kubernetes context:
+
+```bash
+kubectl config current-context
+```
+
+Expected context:
+
+```text
+kind-deployx-cluster
+```
+
+Confirm that the node status is `Ready` before proceeding.
+
+> **Note:** If the Kind cluster already exists, you do not need to create it again.
 
 ### 6. Deploy the Application Using Helm
 
 The following commands demonstrate a standalone Helm deployment, separate from the primary Argo CD-managed deployment.
+> **Note:** This standalone Helm deployment is intended for testing. The primary project deployment is managed separately through Argo CD in the `deployx-gitops` namespace.
 
 Install the Helm chart:
 
@@ -501,17 +664,126 @@ After verifying the standalone Helm deployment, stop the port-forward using `Ctr
 
 ### 7. GitOps Deployment with Argo CD
 
-The project also uses Argo CD to synchronize the Helm chart from the GitHub repository.
+The project uses Argo CD to continuously synchronize the Helm chart from the GitHub repository.
 
 The GitOps-managed deployment uses automatic synchronization and self-healing to maintain the desired Kubernetes state.
 
 It also executes an automated PostSync smoke-test Job after successful application deployment.
 
+### Install Argo CD
+
+Argo CD is installed in the Kind cluster using the official Kubernetes installation manifest.
+
+Create the Argo CD namespace:
+
+```bash
+kubectl create namespace argocd --dry-run=client -o yaml | kubectl apply -f -
+```
+
+Install Argo CD using the official manifest:
+
+```bash
+kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+```
+
+If the initial installation encounters an annotation size error, use server-side apply:
+
+```bash
+kubectl apply --server-side --force-conflicts -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+```
+
+Wait for the Argo CD components to become ready:
+
+```bash
+kubectl wait --for=condition=Ready pods --all -n argocd --timeout=300s
+```
+
+Verify the installation:
+
+```bash
+kubectl get pods -n argocd
+kubectl get services -n argocd
+```
+
+### Configure the GitOps Application
+
+The Argo CD Application is configured using the `argocd/application.yaml` manifest included in this repository. Apply the manifest using the following command:
+
+```bash
+kubectl apply -f argocd/application.yaml
+```
+Verify the Application status:
+```bash
+kubectl get application deployx-gitops -n argocd
+```
+
+The `deployx-gitops` Argo CD Application uses the GitHub repository as its source and the `cloudnative-deployx` Helm chart for deployment.
+
+The Application is configured with:
+
+- **Repository:** `https://github.com/ShubhanshDed/CloudNative-DeployX`
+- **Branch:** `master`
+- **Path:** `cloudnative-deployx`
+- **Destination namespace:** `deployx-gitops`
+- **Automated sync:** Enabled
+- **Self-healing:** Enabled
+- **Pruning:** Disabled
+
+#### Access the Argo CD Dashboard
+
+Forward the Argo CD server port to your local machine:
+
+```bash
+kubectl port-forward svc/argocd-server -n argocd 8080:443
+```
+
+Open the Argo CD dashboard:
+
+```text
+https://localhost:8080
+```
+
+#### Retrieve the Initial Admin Password
+
+Run the following commands in PowerShell:
+
+```powershell
+$secret = kubectl get secret argocd-initial-admin-secret -n argocd -o jsonpath="{.data.password}"
+[System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String($secret))
+```
+
+Log in using:
+
+- **Username:** `admin`
+- **Password:** Retrieved using the command above.
+
+> **Security:** Never publish your Argo CD password in your README, GitHub repository, screenshots, or logs. Rotate the initial password if it has been exposed.
+
+#### Verify the GitOps Application
+
+Check the Argo CD application status:
+
+```bash
+kubectl get application deployx-gitops -n argocd
+```
+
+Check the application pods:
+
+```bash
+kubectl get pods -n deployx-gitops
+```
+
+Expected results:
+
+- **Sync Status:** `Synced`
+- **Health Status:** `Healthy`
+- **Application Pods:** 3/3 Running and Ready
+
+> **Note:** These commands assume Argo CD is already installed in your Kind cluster and the `deployx-gitops` Application has been configured.
 ---
 
 ## 👨‍💻 Author
 
 **Shubhansh Sharma**
-
 - GitHub: [ShubhanshDed](https://github.com/ShubhanshDed)
 - LinkedIn: [Shubhansh Sharma](https://linkedin.com/in/shubhansh-sharma-931051439/)
