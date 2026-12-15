@@ -423,11 +423,11 @@ The automated rollback implementation is available at:
 scripts/Deploy-With-Rollback.ps1
 ```
 
+
 ### Related Documentation
 
 - [`docs/DEPLOYMENT-VALIDATION.md`](docs/DEPLOYMENT-VALIDATION.md)
 - [`docs/ROLLBACK-VALIDATION.md`](docs/ROLLBACK-VALIDATION.md)
-- [`docs/AUTOMATED-ROLLBACK.md`](docs/AUTOMATED-ROLLBACK.md)
 - [`docs/AUTOMATED-ROLLBACK.md`](docs/AUTOMATED-ROLLBACK.md)
 
 ---
@@ -562,6 +562,7 @@ http://localhost:4100/metrics
 ```
 
 Keep the application terminal running while testing these endpoints.
+After testing the local endpoints, stop the application using `Ctrl+C` before building and running the Docker container.
 
 ### 4. Build and Run the Docker Image
 
@@ -594,6 +595,7 @@ Expected results:
 - `/metrics` exposes Prometheus application metrics.
 
 Keep the container terminal running while performing these tests.
+After completing the Docker tests, stop the container using `Ctrl+C` before proceeding to the Kubernetes deployment.
 
 ### 5. Create a Local Kubernetes Cluster
 
@@ -625,7 +627,7 @@ kind-deployx-cluster
 
 Confirm that the node status is `Ready` before proceeding.
 
-> **Note:** If the Kind cluster already exists, you do not need to create it again.
+>> **Note:** If a Kind cluster named `deployx-cluster` already exists, skip the `kind create cluster` command and proceed directly to the verification commands.
 
 ### 6. Deploy the Application Using Helm
 
@@ -656,6 +658,7 @@ Open:
 ```text
 http://localhost:4100
 ```
+After verifying the standalone Helm deployment, stop the port-forward using `Ctrl+C` before proceeding to the Argo CD deployment.
 
 ### 7. GitOps Deployment with Argo CD
 
