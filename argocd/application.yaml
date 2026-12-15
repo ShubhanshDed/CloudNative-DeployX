@@ -1,0 +1,25 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: deployx-gitops
+  namespace: argocd
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/ShubhanshDed/CloudNative-DeployX.git
+    targetRevision: master
+    path: cloudnative-deployx
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: deployx-gitops
+
+  syncPolicy:
+    automated:
+      enabled: true
+      prune: false
+      selfHeal: true
+    syncOptions:
+      - Prune=false
+      - Delete=false
